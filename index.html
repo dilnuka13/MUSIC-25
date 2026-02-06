@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vidyarathna University College - Music Marks System 2025</title>
+    <!-- Favicon Added -->
+    <link rel="icon" href="logo.png" type="image/png">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'fluid-base': 'clamp(0.875rem, 1vw + 0.5rem, 1rem)', // 14px to 16px fluid
+                        'fluid-lg': 'clamp(1.125rem, 1.2vw + 0.5rem, 1.25rem)', // 18px to 20px fluid
+                        'fluid-xl': 'clamp(1.25rem, 1.5vw + 0.5rem, 1.5rem)', // 20px to 24px fluid
+                    },
+                    colors: {
+                        // Material 3 Custom Theme (Blue & Yellow/Gold base)
+                        m3: {
+                            primary: 'var(--md-sys-color-primary)',
+                            onPrimary: 'var(--md-sys-color-on-primary)',
+                            primaryContainer: 'var(--md-sys-color-primary-container)',
+                            onPrimaryContainer: 'var(--md-sys-color-on-primary-container)',
+                            
+                            secondary: 'var(--md-sys-color-secondary)',
+                            onSecondary: 'var(--md-sys-color-on-secondary)',
+                            secondaryContainer: 'var(--md-sys-color-secondary-container)',
+                            onSecondaryContainer: 'var(--md-sys-color-on-secondary-container)',
+
+                            surface: 'var(--md-sys-color-surface)',
+                            onSurface: 'var(--md-sys-color-on-surface)',
+                            surfaceVariant: 'var(--md-sys-color-surface-variant)',
+                            onSurfaceVariant: 'var(--md-sys-color-on-surface-variant)',
+                            
+                            outline: 'var(--md-sys-color-outline)',
+                            background: 'var(--md-sys-color-background)',
+                        }
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem', // M3 Large
+                        '3xl': '1.75rem', // M3 Extra Large
+                        '4xl': '2rem',
+                    },
+                    screens: {
+                        'xs': '375px', // Small phones (iPhone SE, A12)
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts: Roboto & Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
+
+    <!-- Supabase & Chart.js & PDF -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            /* Light Theme Tokens */
+            --md-sys-color-primary: #005faf; /* School Blue */
+            --md-sys-color-on-primary: #ffffff;
+            --md-sys-color-primary-container: #d4e3ff;
+            --md-sys-color-on-primary-container: #001c3a;
+
+            --md-sys-color-secondary: #6d5e0f; /* School Yellow/Goldish */
+            --md-sys-color-on-secondary: #ffffff;
+            --md-sys-color-secondary-container: #f8e287;
+            --md-sys-color-on-secondary-container: #221b00;
+
+            --md-sys-color-surface: #fdfcff;
+            --md-sys-color-on-surface: #1a1c1e;
+            --md-sys-color-surface-variant: #e1e2ec;
+            --md-sys-color-on-surface-variant: #44474f;
+            
+            --md-sys-color-outline: #74777f;
+            --md-sys-color-background: #fdfcff;
+        }
+
+        .dark {
+            /* Dark Theme Tokens */
+            --md-sys-color-primary: #a8c8ff;
+            --md-sys-color-on-primary: #003063;
+            --md-sys-color-primary-container: #004786;
+            --md-sys-color-on-primary-container: #d4e3ff;
+
+            --md-sys-color-secondary: #dbc66e;
+            --md-sys-color-on-secondary: #3a3000;
+            --md-sys-color-secondary-container: #534600;
+            --md-sys-color-on-secondary-container: #f8e287;
+
+            --md-sys-color-surface: #1a1c1e;
+            --md-sys-color-on-surface: #e3e2e6;
+            --md-sys-color-surface-variant: #44474f;
+            --md-sys-color-on-surface-variant: #c4c6d0;
+
+            --md-sys-color-outline: #8e9099;
+            --md-sys-color-background: #1a1c1e;
+        }
+
+        body { font-family: 'Roboto', sans-serif; background-color: var(--md-sys-color-background); color: var(--md-sys-color-on-surface); font-size: 16px; /* Base size */ }
+        
+        /* Material Icon Styling */
+        .material-symbols-rounded {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            font-size: 24px;
+            vertical-align: middle;
+        }
+
+        /* Animations */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.98) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-enter { animation: fadeInScale 0.4s cubic-bezier(0.2, 0.0, 0, 1.0) forwards; }
+
+        /* Ripple Effect */
+        .ripple { position: relative; overflow: hidden; transform: translate3d(0, 0, 0); }
+        .ripple:after {
+            content: ""; display: block; position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none;
+            background-image: radial-gradient(circle, #000 10%, transparent 10.01%);
+            background-repeat: no-repeat; background-position: 50%; transform: scale(10, 10); opacity: 0; transition: transform .5s, opacity 1s;
+        }
+        .ripple:active:after { transform: scale(0, 0); opacity: .2; transition: 0s; }
+
+        /* M3 Input Style - Mobile Optimized */
+        .m3-input-container { position: relative; border-radius: 8px 8px 0 0; background: var(--md-sys-color-surface-variant); height: 56px; transition: 0.2s; width: 100%; }
+        .m3-input { width: 100%; height: 100%; background: transparent; border: none; border-bottom: 2px solid var(--md-sys-color-outline); padding: 24px 16px 8px; font-size: 16px; /* Prevents zoom on iOS */ color: var(--md-sys-color-on-surface-variant); outline: none; transition: 0.2s; border-radius: 8px 8px 0 0; }
+        .m3-input:focus { border-bottom-color: var(--md-sys-color-primary); background: rgba(var(--md-sys-color-on-surface), 0.04); }
+        .m3-label { position: absolute; left: 16px; top: 18px; font-size: 16px; color: var(--md-sys-color-on-surface-variant); pointer-events: none; transition: 0.2s cubic-bezier(0.2, 0, 0, 1); }
+        .m3-input:focus ~ .m3-label, .m3-input:not(:placeholder-shown) ~ .m3-label { top: 6px; font-size: 12px; color: var(--md-sys-color-primary); }
+
+        /* Highlight Best 4 */
+        .best-mark-input input {
+            border-bottom: 2px solid #22c55e !important;
+            color: #15803d !important;
+            font-weight: bold;
+        }
+        .dark .best-mark-input input { color: #86efac !important; }
+
+        .loader {
+            width: 20px; height: 20px; border: 3px solid var(--md-sys-color-on-primary); border-bottom-color: transparent; border-radius: 50%; display: inline-block; box-sizing: border-box; animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Chart Container Fix for Mobile */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row min-h-screen transition-colors duration-300">
+
+    <!-- Navigation / Sidebar (Responsive) -->
+    <!-- On Mobile: Top Bar. On Desktop: Sidebar -->
+    <aside class="w-full md:w-[320px] lg:w-[360px] bg-m3-surfaceVariant text-m3-onSurfaceVariant flex-shrink-0 flex flex-col md:rounded-r-[28px] shadow-sm md:shadow-xl z-20 transition-all">
+        <!-- Banner Container -->
+        <div class="p-4 md:p-8 md:pb-4 flex flex-col items-center">
+            <!-- LOGO BANNER: Responsive Height/Width -->
+            <div class="w-full bg-white rounded-xl p-2 mb-2 md:mb-4 shadow-sm overflow-hidden">
+                <img id="sidebar-logo" src="1.png" onerror="this.src='https://vidyarathna.edu.lk/img/Web%20logo%20Edit%20(3).png'" 
+                     alt="Vidyarathna Banner" class="w-full h-auto object-contain max-h-[80px] md:max-h-none">
+            </div>
+        </div>
+        
+        <!-- Navigation Menu -->
+        <!-- Mobile: Horizontal Scroll / Grid. Desktop: Vertical Stack -->
+        <nav class="px-4 pb-4 md:mt-4 md:space-y-2 flex md:flex-col gap-2 overflow-x-auto md:overflow-visible no-scrollbar">
+            <button onclick="switchTab('entry')" id="nav-entry" class="ripple flex-shrink-0 flex items-center justify-center md:justify-start px-4 md:px-6 py-3 md:py-4 rounded-full text-sm font-medium transition-colors bg-m3-secondaryContainer text-m3-onSecondaryContainer shadow-sm whitespace-nowrap flex-1 md:flex-none">
+                <span class="material-symbols-rounded mr-2 md:mr-4">edit_note</span>
+                Data Entry
+            </button>
+            
+            <button onclick="switchTab('analytics')" id="nav-analytics" class="ripple flex-shrink-0 flex items-center justify-center md:justify-start px-4 md:px-6 py-3 md:py-4 rounded-full text-sm font-medium transition-colors text-m3-onSurfaceVariant hover:bg-black/5 dark:hover:bg-white/5 whitespace-nowrap flex-1 md:flex-none">
+                <span class="material-symbols-rounded mr-2 md:mr-4">analytics</span>
+                Analysis
+            </button>
+            
+            <button onclick="switchTab('reports')" id="nav-reports" class="ripple flex-shrink-0 flex items-center justify-center md:justify-start px-4 md:px-6 py-3 md:py-4 rounded-full text-sm font-medium transition-colors text-m3-onSurfaceVariant hover:bg-black/5 dark:hover:bg-white/5 whitespace-nowrap flex-1 md:flex-none">
+                <span class="material-symbols-rounded mr-2 md:mr-4">description</span>
+                Reports
+            </button>
+        </nav>
+
+        <!-- Footer (Desktop Only) -->
+        <div class="hidden md:block p-6 text-center opacity-60 mt-auto">
+            <p class="text-xs font-medium">System by Isara Dilnuka &copy; 2025</p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-[calc(100vh-180px)] md:h-screen overflow-hidden relative bg-m3-background text-m3-onSurface">
+        
+        <!-- Top App Bar (Desktop & Mobile) -->
+        <header class="flex-shrink-0 h-16 md:h-20 px-4 md:px-8 flex items-center justify-between sticky top-0 z-10 bg-m3-background/95 backdrop-blur-sm border-b border-m3-outline/10 md:border-none">
+            <div class="flex items-center gap-4">
+                 <h2 class="text-lg md:text-2xl font-normal" id="page-title">Marks Entry</h2>
+            </div>
+
+            <button onclick="toggleDarkMode()" class="ripple w-10 h-10 rounded-full flex items-center justify-center text-m3-onSurfaceVariant hover:bg-m3-surfaceVariant transition-colors flex-shrink-0" title="Toggle Theme">
+                <span id="theme-icon" class="material-symbols-rounded">dark_mode</span>
+            </button>
+        </header>
+        
+        <!-- Content Scroll Area -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 pb-20 md:pb-8 scroll-smooth">
+            
+            <!-- Toast Notification -->
+            <div id="toast" class="fixed bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-auto z-50 transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+                <div class="bg-m3-onSurface text-m3-surface rounded-xl shadow-xl px-4 py-3 md:px-6 md:py-4 flex items-center gap-4">
+                    <span class="material-symbols-rounded text-green-300" id="toast-icon">check_circle</span>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm" id="toast-title">Success</h4>
+                        <p class="text-sm opacity-90" id="toast-msg">Saved.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: Data Entry -->
+            <section id="section-entry" class="space-y-4 md:space-y-6 animate-enter max-w-5xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+                    <!-- Form Card -->
+                    <div class="lg:col-span-2 space-y-4 md:space-y-6 order-2 lg:order-1">
+                        <div class="bg-m3-surface p-4 md:p-6 rounded-[20px] md:rounded-[24px] shadow-sm border border-m3-outline/20">
+                            <form id="marksForm" onsubmit="submitMarks(event)" class="space-y-4 md:space-y-6">
+                                
+                                <!-- Student Info -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="m3-input-container">
+                                        <input type="text" id="index_no" class="m3-input" placeholder=" " required>
+                                        <label class="m3-label">Index Number</label>
+                                    </div>
+                                    <div class="m3-input-container">
+                                        <select id="class_name" class="m3-input" required>
+                                            <option value="" disabled selected></option>
+                                            <option value="A">11 - A</option>
+                                            <option value="B">11 - B</option>
+                                            <option value="C">11 - C</option>
+                                            <option value="D">11 - D</option>
+                                            <option value="E">11 - E</option>
+                                        </select>
+                                        <label class="m3-label">Class</label>
+                                    </div>
+                                </div>
+
+                                <div class="h-px bg-m3-outline/20 w-full"></div>
+
+                                <!-- Paper 1 -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h3 class="text-base md:text-lg font-medium text-m3-primary">Paper 1 (MCQ)</h3>
+                                        <span class="text-[10px] md:text-xs font-bold px-2 py-1 bg-m3-surfaceVariant rounded-md">Max: 40</span>
+                                    </div>
+                                    <div class="m3-input-container rounded-t-lg">
+                                        <input type="number" id="p1_marks" min="0" max="40" step="0.1" class="m3-input" placeholder=" " required>
+                                        <label class="m3-label">Score</label>
+                                    </div>
+                                </div>
+
+                                <div class="h-px bg-m3-outline/20 w-full"></div>
+
+                                <!-- Paper 2 -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h3 class="text-base md:text-lg font-medium text-m3-primary">Paper 2 (Essay)</h3>
+                                        <span class="text-[10px] md:text-xs font-bold px-2 py-1 bg-m3-surfaceVariant rounded-md">Max: 60</span>
+                                    </div>
+
+                                    <!-- Q1 Compulsory -->
+                                    <div class="flex items-center gap-3 md:gap-4 mb-4">
+                                        <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-m3-primaryContainer text-m3-onPrimaryContainer flex items-center justify-center font-bold text-sm md:text-base flex-shrink-0">1</div>
+                                        <div class="flex-1 m3-input-container rounded-t-lg">
+                                            <input type="number" id="p2_q1" min="0" max="12" step="0.1" class="m3-input" placeholder=" " required>
+                                            <label class="m3-label">Q1 Score (Compulsory)</label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Optional Section -->
+                                    <div class="bg-m3-secondaryContainer/20 p-3 md:p-4 rounded-[16px] border border-m3-outline/10">
+                                        <div class="flex items-start gap-2 mb-4 text-m3-onSurfaceVariant text-xs md:text-sm">
+                                            <span class="material-symbols-rounded text-m3-primary text-lg">info</span>
+                                            <p>Select Q2-Q7. System auto-picks <strong>Best 4</strong>.</p>
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="optional-qs-container">
+                                            <!-- JS Injects Here -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="flex justify-end gap-3 pt-2">
+                                    <button type="reset" onclick="resetForm()" class="ripple h-10 md:h-12 px-6 rounded-full border border-m3-outline text-m3-primary font-medium text-sm hover:bg-m3-primary/5 transition-colors">
+                                        Reset
+                                    </button>
+                                    <button type="submit" id="submitBtn" class="ripple h-10 md:h-12 px-6 rounded-full bg-m3-primary text-m3-onPrimary font-medium text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                                        <span id="btnText">Save Marks</span>
+                                        <span id="btnLoader" class="loader hidden"></span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview Card -->
+                    <div class="space-y-4 md:space-y-6 order-1 lg:order-2">
+                        <div class="bg-m3-secondaryContainer text-m3-onSecondaryContainer p-4 md:p-6 rounded-[20px] md:rounded-[24px] shadow-sm">
+                            <h3 class="font-bold text-lg mb-1">Live Calculation</h3>
+                            <p class="text-sm opacity-80 mb-4 md:mb-6">Real-time breakdown</p>
+                            
+                            <div class="space-y-3 md:space-y-4 text-sm md:text-base">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium opacity-80">Paper 1</span>
+                                    <span class="text-lg md:text-xl font-bold" id="prev-p1">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium opacity-80">Paper 2 (Q1)</span>
+                                    <span class="text-lg md:text-xl font-bold" id="prev-p2-q1">0</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2 bg-white/20 rounded-lg">
+                                    <span class="font-medium">Paper 2 (Best 4)</span>
+                                    <span class="text-lg md:text-xl font-bold text-m3-primary" id="prev-p2-best4">0</span>
+                                </div>
+                                <div class="h-px bg-black/10"></div>
+                                <div class="flex justify-between items-end pt-2">
+                                    <span class="font-medium">Final Score</span>
+                                    <span class="text-3xl md:text-4xl font-black" id="prev-total">0%</span>
+                                </div>
+                                <div class="text-right text-[10px] md:text-xs opacity-60">
+                                    Raw: <span id="prev-raw">0</span> (Rounded)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info Card (Desktop Only) -->
+                        <div class="hidden md:block bg-m3-surface p-6 rounded-[24px] border border-m3-outline/20">
+                            <div class="flex items-center gap-2 mb-2 text-m3-primary">
+                                <span class="material-symbols-rounded">lightbulb</span>
+                                <h4 class="font-bold">Guide</h4>
+                            </div>
+                            <ul class="text-sm space-y-2 text-m3-onSurfaceVariant list-disc list-inside">
+                                <li><strong>Format:</strong> P1 (40%) + P2 (60%).</li>
+                                <li><strong>Best 4:</strong> Logic automatically picks highest 4 optional answers.</li>
+                                <li><strong>Rounding:</strong> Final marks are rounded to nearest integer.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Analytics -->
+            <section id="section-analytics" class="hidden animate-enter space-y-4 md:space-y-6 max-w-6xl mx-auto">
+                <div class="flex justify-end">
+                    <button onclick="loadAnalytics()" class="ripple h-9 px-4 rounded-full border border-m3-outline text-m3-onSurfaceVariant text-xs font-bold hover:bg-m3-surfaceVariant transition-colors flex items-center gap-2">
+                        <span class="material-symbols-rounded text-sm">refresh</span> Refresh
+                    </button>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <!-- KPI Item -->
+                    <div class="bg-m3-surface p-4 md:p-5 rounded-[16px] md:rounded-[20px] border border-m3-outline/10 shadow-sm">
+                        <div class="text-[10px] md:text-xs font-bold tracking-wider text-m3-onSurfaceVariant uppercase mb-1">Students</div>
+                        <div class="text-2xl md:text-3xl font-normal text-m3-primary" id="stat-total-students">-</div>
+                    </div>
+                    <div class="bg-m3-surface p-4 md:p-5 rounded-[16px] md:rounded-[20px] border border-m3-outline/10 shadow-sm">
+                        <div class="text-[10px] md:text-xs font-bold tracking-wider text-m3-onSurfaceVariant uppercase mb-1">Avg P1</div>
+                        <div class="text-2xl md:text-3xl font-normal text-blue-600" id="stat-avg-p1">-</div>
+                    </div>
+                    <div class="bg-m3-surface p-4 md:p-5 rounded-[16px] md:rounded-[20px] border border-m3-outline/10 shadow-sm">
+                        <div class="text-[10px] md:text-xs font-bold tracking-wider text-m3-onSurfaceVariant uppercase mb-1">Avg P2</div>
+                        <div class="text-2xl md:text-3xl font-normal text-purple-600" id="stat-avg-p2">-</div>
+                    </div>
+                    <div class="bg-m3-surface p-4 md:p-5 rounded-[16px] md:rounded-[20px] border border-m3-outline/10 shadow-sm">
+                        <div class="text-[10px] md:text-xs font-bold tracking-wider text-m3-onSurfaceVariant uppercase mb-1">Pass Rate</div>
+                        <div class="text-2xl md:text-3xl font-normal text-green-600" id="stat-pass-rate">-</div>
+                    </div>
+                </div>
+
+                <!-- Charts Area -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                    <div class="bg-m3-surface p-4 md:p-6 rounded-[20px] md:rounded-[24px] border border-m3-outline/10 shadow-sm">
+                        <h4 class="font-medium mb-4 text-m3-onSurface text-sm md:text-base">Class Performance</h4>
+                        <div class="chart-container"><canvas id="chartClassPerformance"></canvas></div>
+                    </div>
+                    <div class="bg-m3-surface p-4 md:p-6 rounded-[20px] md:rounded-[24px] border border-m3-outline/10 shadow-sm">
+                        <h4 class="font-medium mb-4 text-m3-onSurface text-sm md:text-base">P1 vs P2 Distribution</h4>
+                        <div class="chart-container"><canvas id="chartP1vsP2"></canvas></div>
+                    </div>
+                    <div class="bg-m3-surface p-4 md:p-6 rounded-[20px] md:rounded-[24px] border border-m3-outline/10 shadow-sm">
+                        <h4 class="font-medium mb-4 text-m3-onSurface text-sm md:text-base">Question Attempts</h4>
+                        <div class="chart-container"><canvas id="chartQSelection"></canvas></div>
+                    </div>
+                    <div class="bg-m3-surface p-4 md:p-6 rounded-[20px] md:rounded-[24px] border border-m3-outline/10 shadow-sm">
+                        <h4 class="font-medium mb-4 text-m3-onSurface text-sm md:text-base">Question Difficulty</h4>
+                        <div class="chart-container"><canvas id="chartQDifficulty"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Reports -->
+            <section id="section-reports" class="hidden animate-enter space-y-4 md:space-y-6 max-w-6xl mx-auto">
+                <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 bg-m3-surface p-4 rounded-[20px] shadow-sm">
+                    <!-- Filter -->
+                    <div class="m3-input-container w-full sm:w-48 !h-12 !rounded-lg !bg-transparent border border-m3-outline/30">
+                        <select id="filterClass" onchange="loadTableData()" class="m3-input !p-2 !pt-3 !border-none">
+                            <option value="ALL">All Classes</option>
+                            <option value="A">Class A</option>
+                            <option value="B">Class B</option>
+                            <option value="C">Class C</option>
+                            <option value="D">Class D</option>
+                            <option value="E">Class E</option>
+                        </select>
+                    </div>
+                    
+                    <button onclick="downloadPDF()" class="ripple h-12 sm:h-10 px-6 rounded-full bg-m3-secondary text-m3-onSecondary font-medium text-sm shadow flex justify-center items-center gap-2 hover:shadow-md transition-all">
+                        <span class="material-symbols-rounded">download</span> Download PDF
+                    </button>
+                </div>
+
+                <div class="bg-m3-surface rounded-[24px] shadow-sm border border-m3-outline/10 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-xs md:text-sm text-left whitespace-nowrap">
+                            <thead class="bg-m3-surfaceVariant text-m3-onSurfaceVariant font-medium">
+                                <tr>
+                                    <th class="px-4 md:px-6 py-4">Index No</th>
+                                    <th class="px-4 md:px-6 py-4">Class</th>
+                                    <th class="px-4 md:px-6 py-4 text-center">Paper 1</th>
+                                    <th class="px-4 md:px-6 py-4 text-center">Paper 2</th>
+                                    <th class="px-4 md:px-6 py-4 text-center font-bold text-m3-primary">Final (%)</th>
+                                    <th class="px-4 md:px-6 py-4">P2 Attempts</th>
+                                </tr>
+                            </thead>
+                            <tbody id="marksTableBody" class="divide-y divide-m3-outline/10">
+                                <!-- JS Populates -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="tableLoader" class="flex justify-center p-12 hidden"><div class="loader"></div></div>
+                    <div id="noDataMsg" class="text-center p-12 opacity-50 hidden">No data found.</div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Logic Script -->
+    <script>
+        // --- Configuration ---
+        const SUPABASE_URL = 'https://rmzdhozmwquorhqxwnqr.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtemRob3ptd3F1b3JocXh3bnFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAzNzc3MjQsImV4cCI6MjA4NTk1MzcyNH0.zs80u5m1AR7qZpPEKn0Q7sDplOxJmLZiEjw5EF8ejtY';
+        const LOGO_URL = '1.png'; 
+        
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // --- State ---
+        let charts = {}; 
+        let currentData = [];
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderOptionalQuestions();
+            setupLiveCalc();
+            loadAnalytics(); 
+            loadTableData(); 
+            setupRipple();
+        });
+
+        // --- M3 Ripple Effect ---
+        function setupRipple() {
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('.ripple');
+                if (target) {
+                    // Placeholder
+                }
+            });
+        }
+
+        // --- Theme Logic ---
+        function initTheme() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').innerText = 'light_mode';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('theme-icon').innerText = 'dark_mode';
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.theme = 'light';
+                icon.innerText = 'dark_mode';
+            } else {
+                html.classList.add('dark');
+                localStorage.theme = 'dark';
+                icon.innerText = 'light_mode';
+            }
+            loadAnalytics(); 
+        }
+
+        // --- Navigation ---
+        function switchTab(tabId) {
+            ['entry', 'analytics', 'reports'].forEach(id => {
+                document.getElementById(`section-${id}`).classList.add('hidden');
+                document.getElementById(`nav-${id}`).classList.remove('bg-m3-secondaryContainer', 'text-m3-onSecondaryContainer');
+                document.getElementById(`nav-${id}`).classList.add('text-m3-onSurfaceVariant');
+            });
+
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.remove('text-m3-onSurfaceVariant');
+            activeBtn.classList.add('bg-m3-secondaryContainer', 'text-m3-onSecondaryContainer');
+
+            const titles = { 'entry': 'Marks Entry', 'analytics': 'Performance Analysis', 'reports': 'Reports & Data' };
+            document.getElementById('page-title').innerText = titles[tabId];
+
+            if (tabId === 'analytics') loadAnalytics();
+            if (tabId === 'reports') loadTableData();
+        }
+
+        // --- Form Logic ---
+        function renderOptionalQuestions() {
+            const container = document.getElementById('optional-qs-container');
+            container.innerHTML = '';
+
+            for (let i = 2; i <= 7; i++) {
+                const div = document.createElement('div');
+                div.className = "flex items-center gap-3 bg-m3-surface p-2 pr-4 rounded-[12px] border border-m3-outline/20 transition-all hover:border-m3-primary/50";
+                div.innerHTML = `
+                    <div class="relative flex items-center">
+                        <input type="checkbox" id="check_q${i}" onchange="toggleQInput(${i})" 
+                               class="peer h-5 w-5 md:h-6 md:w-6 cursor-pointer appearance-none rounded border border-m3-outline checked:border-m3-primary checked:bg-m3-primary transition-all">
+                        <span class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100">
+                            <span class="material-symbols-rounded text-[16px] md:text-[20px]">check</span>
+                        </span>
+                    </div>
+                    <label for="check_q${i}" class="text-sm md:text-base font-medium flex-1 cursor-pointer">Question ${i}</label>
+                    <input type="number" id="p2_q${i}" min="0" max="12" step="0.1" disabled placeholder="-"
+                           class="w-16 h-10 md:h-12 bg-m3-surfaceVariant rounded-lg text-center text-sm md:text-base font-bold border-none outline-none focus:ring-2 focus:ring-m3-primary disabled:opacity-50 transition-all p2-optional-input">
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        function toggleQInput(num) {
+            const checkbox = document.getElementById(`check_q${num}`);
+            const input = document.getElementById(`p2_q${num}`);
+            const card = input.closest('div.flex');
+            
+            if (checkbox.checked) {
+                input.disabled = false;
+                input.focus();
+                card.classList.add('bg-m3-primaryContainer/30', 'border-m3-primary');
+            } else {
+                input.disabled = true;
+                input.value = '';
+                card.classList.remove('bg-m3-primaryContainer/30', 'border-m3-primary');
+                card.classList.remove('best-mark-input'); 
+            }
+            calculateLivePreview();
+        }
+
+        function setupLiveCalc() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => input.addEventListener('input', calculateLivePreview));
+        }
+
+        function calculateLivePreview() {
+            const p1 = parseFloat(document.getElementById('p1_marks').value) || 0;
+            const p2_q1 = parseFloat(document.getElementById('p2_q1').value) || 0;
+
+            let optionals = [];
+            for (let i = 2; i <= 7; i++) {
+                const input = document.getElementById(`p2_q${i}`);
+                const checkbox = document.getElementById(`check_q${i}`);
+                const card = input.closest('div.flex');
+                
+                card.classList.remove('best-mark-input'); 
+
+                if (checkbox.checked) {
+                    const val = parseFloat(input.value) || 0;
+                    optionals.push({ id: i, val: val });
+                }
+            }
+
+            optionals.sort((a, b) => b.val - a.val);
+            const best4 = optionals.slice(0, 4);
+            
+            best4.forEach(item => {
+                const input = document.getElementById(`p2_q${item.id}`);
+                const card = input.closest('div.flex');
+                card.classList.add('best-mark-input');
+            });
+
+            const sumBest4 = best4.reduce((sum, item) => sum + item.val, 0);
+            const totalP2 = p2_q1 + sumBest4;
+            const rawFinal = p1 + totalP2;
+            const finalRounded = Math.round(rawFinal);
+
+            document.getElementById('prev-p1').innerText = p1;
+            document.getElementById('prev-p2-q1').innerText = p2_q1.toFixed(1);
+            document.getElementById('prev-p2-best4').innerText = sumBest4.toFixed(1);
+            document.getElementById('prev-raw').innerText = rawFinal.toFixed(1);
+            document.getElementById('prev-total').innerText = finalRounded + '%';
+        }
+
+        function resetForm() {
+            document.getElementById('marksForm').reset();
+            renderOptionalQuestions();
+            calculateLivePreview();
+        }
+
+        // --- Database & Logic ---
+
+        async function submitMarks(e) {
+            e.preventDefault();
+            
+            const p1 = parseFloat(document.getElementById('p1_marks').value) || 0;
+            const p2_q1 = parseFloat(document.getElementById('p2_q1').value) || 0;
+
+            let optionalValues = [];
+            for (let i = 2; i <= 7; i++) {
+                const checkbox = document.getElementById(`check_q${i}`);
+                const input = document.getElementById(`p2_q${i}`);
+                if (checkbox.checked) {
+                    optionalValues.push(parseFloat(input.value) || 0);
+                }
+            }
+            
+            optionalValues.sort((a, b) => b - a);
+            const best4Sum = optionalValues.slice(0, 4).reduce((a, b) => a + b, 0);
+            
+            const totalP2 = p2_q1 + best4Sum;
+            const rawFinal = p1 + totalP2;
+            const finalScore = Math.round(rawFinal);
+
+            const btn = document.getElementById('submitBtn');
+            const loader = document.getElementById('btnLoader');
+            const btnText = document.getElementById('btnText');
+            
+            btn.disabled = true;
+            btnText.innerText = "Saving...";
+            loader.classList.remove('hidden');
+
+            const data = {
+                index_no: document.getElementById('index_no').value.toUpperCase(),
+                class_name: document.getElementById('class_name').value,
+                p1_marks: p1,
+                p2_q1: p2_q1,
+                p2_q2: document.getElementById('check_q2').checked ? parseFloat(document.getElementById('p2_q2').value) : null,
+                p2_q3: document.getElementById('check_q3').checked ? parseFloat(document.getElementById('p2_q3').value) : null,
+                p2_q4: document.getElementById('check_q4').checked ? parseFloat(document.getElementById('p2_q4').value) : null,
+                p2_q5: document.getElementById('check_q5').checked ? parseFloat(document.getElementById('p2_q5').value) : null,
+                p2_q6: document.getElementById('check_q6').checked ? parseFloat(document.getElementById('p2_q6').value) : null,
+                p2_q7: document.getElementById('check_q7').checked ? parseFloat(document.getElementById('p2_q7').value) : null,
+                total_p2: totalP2,
+                final_score: finalScore
+            };
+
+            const { error } = await supabaseClient
+                .from('music_marks_2025')
+                .upsert(data, { onConflict: 'index_no' });
+
+            btn.disabled = false;
+            btnText.innerText = "Save Marks";
+            loader.classList.add('hidden');
+
+            if (error) {
+                console.error(error);
+                showToast('error', error.message);
+            } else {
+                showToast('success', `Saved! Final: ${finalScore}%`);
+                
+                const currentClass = document.getElementById('class_name').value;
+                setTimeout(() => {
+                    hideToast();
+                    document.getElementById('marksForm').reset();
+                    document.getElementById('class_name').value = currentClass;
+                    renderOptionalQuestions();
+                    calculateLivePreview();
+                }, 2000);
+            }
+        }
+
+        async function fetchAllData() {
+            const { data, error } = await supabaseClient
+                .from('music_marks_2025')
+                .select('*')
+                .order('class_name', { ascending: true })
+                .order('index_no', { ascending: true });
+            
+            if(error) return [];
+            return data;
+        }
+
+        // --- Analytics ---
+        async function loadAnalytics() {
+            const data = await fetchAllData();
+            if(!data || data.length === 0) return;
+            
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#e3e2e6' : '#1a1c1e';
+            const gridColor = isDark ? '#44474f' : '#e1e2ec';
+
+            Chart.defaults.color = textColor;
+            Chart.defaults.borderColor = gridColor;
+            Chart.defaults.font.family = "'Roboto', sans-serif";
+
+            document.getElementById('stat-total-students').innerText = data.length;
+            const avgP1 = data.reduce((acc, curr) => acc + curr.p1_marks, 0) / data.length;
+            document.getElementById('stat-avg-p1').innerText = avgP1.toFixed(2);
+            const avgP2 = data.reduce((acc, curr) => acc + curr.total_p2, 0) / data.length;
+            document.getElementById('stat-avg-p2').innerText = avgP2.toFixed(2);
+            const passCount = data.filter(d => d.final_score >= 35).length; 
+            document.getElementById('stat-pass-rate').innerText = ((passCount/data.length)*100).toFixed(1) + '%';
+
+            const classes = ['A', 'B', 'C', 'D', 'E'];
+            const classAvgs = classes.map(c => {
+                const s = data.filter(d => d.class_name === c);
+                return s.length ? s.reduce((sum, i) => sum + i.final_score, 0) / s.length : 0;
+            });
+            renderChart('chartClassPerformance', 'bar', {
+                labels: classes,
+                datasets: [{ label: 'Avg Final', data: classAvgs, backgroundColor: '#005faf', borderRadius: 8 }]
+            });
+
+            renderChart('chartP1vsP2', 'bar', {
+                labels: classes,
+                datasets: [
+                    { label: 'P1 Avg', data: classes.map(c => {
+                        const s = data.filter(d => d.class_name === c); return s.length ? s.reduce((a,b)=>a+b.p1_marks,0)/s.length : 0;
+                    }), backgroundColor: '#74777f', borderRadius: 4 },
+                    { label: 'P2 Avg', data: classes.map(c => {
+                        const s = data.filter(d => d.class_name === c); return s.length ? s.reduce((a,b)=>a+b.total_p2,0)/s.length : 0;
+                    }), backgroundColor: '#6d5e0f', borderRadius: 4 }
+                ]
+            });
+
+            const qCounts = { q2:0, q3:0, q4:0, q5:0, q6:0, q7:0 };
+            data.forEach(d => {
+                for(let i=2; i<=7; i++) if(d[`p2_q${i}`] !== null) qCounts[`q${i}`]++;
+            });
+            renderChart('chartQSelection', 'bar', {
+                labels: ['Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7'],
+                datasets: [{ label: 'Attempts', data: Object.values(qCounts), backgroundColor: '#004786', borderRadius: 8 }]
+            });
+
+            const getAvgQ = (key) => {
+                const att = data.filter(d => d[key] !== null);
+                return att.length ? att.reduce((s, d) => s + d[key], 0) / att.length : 0;
+            };
+            const qDiff = [getAvgQ('p2_q1'), getAvgQ('p2_q2'), getAvgQ('p2_q3'), getAvgQ('p2_q4'), getAvgQ('p2_q5'), getAvgQ('p2_q6'), getAvgQ('p2_q7')];
+            renderChart('chartQDifficulty', 'bar', {
+                labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7'],
+                datasets: [{ label: 'Avg Score', data: qDiff, backgroundColor: qDiff.map(v => v > 8 ? '#22c55e' : v > 5 ? '#eab308' : '#ef4444'), borderRadius: 8 }]
+            });
+        }
+
+        function renderChart(id, type, config) {
+            const ctx = document.getElementById(id).getContext('2d');
+            if (charts[id]) charts[id].destroy();
+            charts[id] = new Chart(ctx, {
+                type: type,
+                data: config,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+                    scales: { 
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // --- Reports & PDF ---
+        async function loadTableData() {
+            const loader = document.getElementById('tableLoader');
+            const tbody = document.getElementById('marksTableBody');
+            const noData = document.getElementById('noDataMsg');
+            const filter = document.getElementById('filterClass').value;
+
+            loader.classList.remove('hidden'); tbody.innerHTML = ''; noData.classList.add('hidden');
+            let allData = await fetchAllData();
+            if (filter !== 'ALL') allData = allData.filter(d => d.class_name === filter);
+            currentData = allData;
+            loader.classList.add('hidden');
+            if (allData.length === 0) { noData.classList.remove('hidden'); return; }
+
+            allData.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-m3-surfaceVariant/30 transition-colors";
+                
+                let marks = [];
+                for(let i=2; i<=7; i++) { if(row[`p2_q${i}`] !== null) marks.push({id: i, val: row[`p2_q${i}`]}); }
+                marks.sort((a,b) => b.val - a.val);
+                const bestIds = marks.slice(0, 4).map(m => m.id);
+
+                let displayStr = marks.map(m => {
+                    return bestIds.includes(m.id) 
+                        ? `<span class="font-bold text-green-600 dark:text-green-400">Q${m.id}(${m.val})</span>` 
+                        : `<span class="opacity-50">Q${m.id}(${m.val})</span>`;
+                }).join(', ');
+
+                tr.innerHTML = `
+                    <td class="px-4 md:px-6 py-4 font-bold text-m3-onSurface">${row.index_no}</td>
+                    <td class="px-4 md:px-6 py-4">${row.class_name}</td>
+                    <td class="px-4 md:px-6 py-4 text-center">${row.p1_marks}</td>
+                    <td class="px-4 md:px-6 py-4 text-center">${row.total_p2}</td>
+                    <td class="px-4 md:px-6 py-4 text-center font-black text-m3-primary">${Math.round(row.final_score)}%</td>
+                    <td class="px-4 md:px-6 py-4 text-xs">${displayStr}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- PDF Utils ---
+        function getImageData(url) {
+            return new Promise((resolve) => {
+                const img = new Image(); img.crossOrigin = "Anonymous";
+                img.onload = () => {
+                    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+                    c.getContext("2d").drawImage(img, 0, 0); resolve(c.toDataURL("image/png"));
+                };
+                img.onerror = () => {
+                    if (url !== 'https://vidyarathna.edu.lk/img/Web%20logo%20Edit%20(3).png') {
+                        getImageData('https://vidyarathna.edu.lk/img/Web%20logo%20Edit%20(3).png').then(resolve);
+                    } else resolve(null);
+                };
+                img.src = url;
+            });
+        }
+
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', format: 'a4' });
+            const logoData = await getImageData(LOGO_URL);
+            const filter = document.getElementById('filterClass').value;
+            
+            if (logoData) {
+                doc.addImage(logoData, 'PNG', 15, 15, 180, 28); 
+            }
+            
+            doc.setFont("helvetica", "bold"); 
+            doc.setFontSize(12);
+            doc.text("Western Province Year End Evaluation - 2025", 105, 50, { align: "center" });
+            
+            doc.setFont("helvetica", "normal"); 
+            doc.setFontSize(11);
+            doc.text("Subject: Oriental Music (Grade 11)", 105, 56, { align: "center" });
+
+            doc.setFontSize(10);
+            doc.text(`Report: Marks Sheet | ${filter === 'ALL' ? 'All Classes' : 'Class '+filter}`, 14, 66);
+            doc.text(`Generated: ${new Date().toLocaleDateString()}`, 195, 66, { align: 'right' });
+
+            const rows = currentData.map(row => {
+                let marks = [];
+                for(let i=2; i<=7; i++) if(row[`p2_q${i}`] !== null) marks.push({id: i, val: row[`p2_q${i}`]});
+                marks.sort((a,b) => b.val - a.val);
+                const bestIds = marks.slice(0, 4).map(m => m.id);
+                const displayStr = marks.map(m => bestIds.includes(m.id) ? `*Q${m.id}(${m.val})` : `Q${m.id}(${m.val})`).join(', ');
+                return [row.index_no, row.class_name, row.p1_marks, row.total_p2, Math.round(row.final_score), displayStr];
+            });
+
+            doc.autoTable({
+                head: [["Index No", "Class", "Paper 1", "Paper 2", "Final", "Attempts (*Best 4)"]],
+                body: rows, startY: 70, theme: 'grid',
+                headStyles: { fillColor: [0, 95, 175] }, 
+            });
+            doc.save(`Music_Marks_${filter}.pdf`);
+        }
+
+        // --- Toast ---
+        function showToast(type, msg) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            
+            document.getElementById('toast-title').innerText = type === 'error' ? 'Error' : 'Success';
+            document.getElementById('toast-msg').innerText = msg;
+            icon.innerText = type === 'error' ? 'error' : 'check_circle';
+            icon.className = `material-symbols-rounded ${type === 'error' ? 'text-red-300' : 'text-green-300'}`;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            
+            if (type === 'error') setTimeout(hideToast, 4000);
+        }
+
+        function hideToast() {
+            document.getElementById('toast').classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+        }
+    </script>
+</body>
+</html>
