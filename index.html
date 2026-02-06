@@ -682,7 +682,7 @@
 
             const { error } = await supabaseClient
                 .from('music_marks_2025')
-                .upsert(data, { onConflict: 'index_no' });
+                .upsert(data, { onConflict: 'index_no,class_name' }); // Updated constraint
 
             btn.disabled = false;
             btnText.innerText = "Save Marks";
